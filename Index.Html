@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<style>
+:root{--bg:#fff;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#111827;--err:#b91c1c;--errbg:#fef2f2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Devanagari",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 50% 0,#f3f4f6,transparent 70%);pointer-events:none}
+.card{position:relative;width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:40px 32px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 20px 50px -20px rgba(0,0,0,.15);animation:rise .6s cubic-bezier(.2,.8,.2,1) both;text-align:center}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mark{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 24px;font-weight:700;font-size:20px;letter-spacing:-.5px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin-bottom:28px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border:1px solid #d1d5db;background:#fff;border-radius:12px;font-size:15.5px;font-weight:600;color:var(--text);cursor:pointer;transition:box-shadow .2s,transform .15s,border-color .2s;font-family:inherit}
+.gbtn:hover{box-shadow:0 6px 18px -8px rgba(0,0,0,.25);border-color:#9ca3af}
+.gbtn:active{transform:scale(.985)}
+.gbtn:disabled{cursor:progress;opacity:.75;box-shadow:none}
+.gbtn svg{width:20px;height:20px;flex:none}
+.spin{width:18px;height:18px;border:2.5px solid #d1d5db;border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{display:none;margin-top:16px;padding:12px 14px;background:var(--errbg);color:var(--err);border-radius:10px;font-size:13.5px;line-height:1.5;text-align:left}
+.err.show{display:block;animation:rise .3s both}
+.note{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.5}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1px var(--line),0 10px 25px -10px rgba(0,0,0,.3);margin:0 auto 18px;display:block;background:#f3f4f6}
+.name{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.mail{color:var(--muted);font-size:14.5px;margin:4px 0 24px;word-break:break-all}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:#065f46;background:#ecfdf5;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.out{width:100%;height:48px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .2s,transform .15s}
+.out:hover{opacity:.88}.out:active{transform:scale(.985)}.out:disabled{opacity:.6}
+.view{display:none}.view.on{display:block;animation:rise .45s both}
+.boot{display:flex;justify-content:center;padding:30px 0}
+.boot .spin{width:28px;height:28px}
+@media (max-width:420px){.card{padding:32px 22px;border-radius:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+  <!-- Loading while Firebase restores session -->
+  <section id="vBoot" class="view on"><div class="boot"><div class="spin"></div></div></section>
+
+  <!-- Signed out -->
+  <section id="vOut" class="view">
+    <div class="mark">M</div>
+    <h1>स्वागत है</h1>
+    <p class="sub">अपने Google अकाउंट से सुरक्षित रूप से साइन इन करें। किसी पासवर्ड की ज़रूरत नहीं।</p>
+    <button id="btnLogin" class="gbtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span id="btnLoginText">Google से लॉगिन करें</span>
+    </button>
+    <div id="err" class="err" role="alert"></div>
+    <p class="note">लॉगिन करके आप हमारी सेवा की शर्तों से सहमत होते हैं।</p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="vIn" class="view">
+    <img id="uPhoto" class="avatar" alt="Profile photo" referrerpolicy="no-referrer">
+    <span class="badge">✓ लॉगिन सफल</span>
+    <div id="uName" class="name"></div>
+    <div id="uMail" class="mail"></div>
+    <button id="btnLogout" class="out" type="button">Logout</button>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCmyx5ZYGdeaVGrf5CgbaIHyuIA47fnhFs",
+  authDomain: "my-website-8c737.firebaseapp.com",
+  projectId: "my-website-8c737",
+  storageBucket: "my-website-8c737.firebasestorage.app",
+  messagingSenderId: "975532790597",
+  appId: "1:975532790597:web:1092a1c1e60d6458b6642c",
+  measurementId: "G-T99QWVKRVJ"
+};
+
+const $ = id => document.getElementById(id);
+const views = { boot: $("vBoot"), out: $("vOut"), in: $("vIn") };
+const show = name => Object.entries(views).forEach(([k, el]) => el.classList.toggle("on", k === name));
+
+const ERRORS = {
+  "auth/popup-closed-by-user": "आपने लॉगिन विंडो बंद कर दी। कृपया दोबारा कोशिश करें।",
+  "auth/cancelled-popup-request": "पिछला लॉगिन अनुरोध रद्द हुआ। कृपया दोबारा क्लिक करें।",
+  "auth/popup-blocked": "ब्राउज़र ने पॉपअप ब्लॉक कर दिया। पॉपअप की अनुमति दें और फिर कोशिश करें।",
+  "auth/unauthorized-domain": "यह डोमेन Firebase में Authorized नहीं है। Firebase Console → Authentication → Settings → Authorized domains में इसे जोड़ें।",
+  "auth/operation-not-allowed": "Firebase Console में Google साइन-इन अभी चालू नहीं है। Authentication → Sign-in method में Google को Enable करें।",
+  "auth/network-request-failed": "इंटरनेट कनेक्शन में समस्या है। कनेक्शन जाँचकर दोबारा कोशिश करें।",
+  "auth/operation-not-supported-in-this-environment": "इस वातावरण (जैसे file://) में Google लॉगिन समर्थित नहीं है। इसे http://localhost या HTTPS होस्टिंग से खोलें।",
+  "auth/web-storage-unsupported": "आपके ब्राउज़र में स्टोरेज/कुकीज़ बंद हैं, इसलिए लॉगिन नहीं हो सकता।",
+  "auth/too-many-requests": "बहुत अधिक प्रयास हुए। कुछ देर बाद कोशिश करें।",
+  "auth/user-disabled": "यह अकाउंट अक्षम कर दिया गया है।",
+  "auth/internal-error": "आंतरिक त्रुटि हुई। कृपया दोबारा कोशिश करें।"
+};
+
+function showError(e) {
+  const box = $("err");
+  const code = e && e.code ? e.code : "";
+  box.textContent = ERRORS[code] || ("लॉगिन विफल हुआ। " + (code ? "(" + code + ")" : (e && e.message) || ""));
+  box.classList.add("show");
+}
+const clearError = () => $("err").classList.remove("show");
+
+function setLoading(on) {
+  const b = $("btnLogin");
+  b.disabled = on;
+  const old = b.querySelector("svg, .spin");
+  if (on) {
+    const s = document.createElement("div"); s.className = "spin";
+    b.replaceChild(s, old);
+    $("btnLoginText").textContent = "लॉगिन हो रहा है…";
+  } else {
+    const s = b.querySelector(".spin");
+    if (s) b.replaceChild(googleLogoNode.cloneNode(true), s);
+    $("btnLoginText").textContent = "Google से लॉगिन करें";
+  }
+}
+const googleLogoNode = $("btnLogin").querySelector("svg").cloneNode(true);
+
+let auth;
+try {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+} catch (e) {
+  show("out"); showError(e);
+}
+
+if (auth) {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" }); // हर बार अकाउंट चुनने दें
+
+  $("btnLogin").addEventListener("click", async () => {
+    clearError(); setLoading(true);
+    try { await signInWithPopup(auth, provider); }
+    catch (e) { showError(e); }
+    finally { setLoading(false); }
+  });
+
+  $("btnLogout").addEventListener("click", async () => {
+    const b = $("btnLogout"); b.disabled = true;
+    try { await signOut(auth); } catch (e) { alert("Logout विफल: " + (e.code || e.message)); }
+    finally { b.disabled = false; }
+  });
+
+  // Firebase की वास्तविक स्थिति; refresh पर session यहीं से बहाल होता है
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      $("uName").textContent = user.displayName || "उपयोगकर्ता";
+      $("uMail").textContent = user.email || "";
+      const p = $("uPhoto");
+      p.src = user.photoURL || "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#e5e7eb"/><circle cx="48" cy="38" r="16" fill="#9ca3af"/><path d="M16 88c4-20 20-26 32-26s28 6 32 26z" fill="#9ca3af"/></svg>');
+      show("in");
+    } else {
+      show("out");
+    }
+    window.dispatchEvent(new CustomEvent("auth-changed", { detail: { user } })); // दूसरी साइट से जोड़ने के लिए
+  });
+}
+</script>
+</body>
+</html>
